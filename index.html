@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор PvP / KitPvP Китов Minecraft</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ Генератор PvP / KitPvP Китов</h1>
+            <p class="subtitle">Создавай крутые киты для Minecraft PvP и KitPvP серверов</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="kitType">Тип кита:</label>
+                <select id="kitType">
+                    <option value="sword">Меч (Sword)</option>
+                    <option value="axe">Топор (Axe)</option>
+                    <option value="archer">Лучник (Archer)</option>
+                    <option value="crystal">Кристалл (Crystal PvP)</option>
+                    <option value="nethpot">Незерит + Зелья (Nethpot)</option>
+                    <option value="random">Случайный</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="material">Материал:</label>
+                <select id="material">
+                    <option value="netherite">Незерит</option>
+                    <option value="diamond">Алмаз</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="style">Стиль:</label>
+                <select id="style">
+                    <option value="modern">Современный (1.16+)</option>
+                    <option value="classic">Классический (1.8 стиль)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="randomness">Рандом:</label>
+                <select id="randomness">
+                    <option value="op">OP (максимальные энчанты)</option>
+                    <option value="balanced">Сбалансированный</option>
+                    <option value="random">Случайный</option>
+                </select>
+            </div>
+
+            <button id="generateBtn" class="generate-btn">🎲 Сгенерировать Кит</button>
+        </div>
+
+        <div id="kitResult" class="kit-result hidden">
+            <h2 id="kitTitle">Твой Кит</h2>
+            <div class="kit-sections">
+                <div class="section">
+                    <h3>🛡️ Броня</h3>
+                    <div id="armorList" class="item-list"></div>
+                </div>
+                <div class="section">
+                    <h3>⚔️ Оружие</h3>
+                    <div id="weaponList" class="item-list"></div>
+                </div>
+                <div class="section">
+                    <h3>📦 Хотбар / Инвентарь</h3>
+                    <div id="inventoryList" class="item-list"></div>
+                </div>
+            </div>
+            <div class="actions">
+                <button id="copyBtn" class="action-btn">📋 Копировать список</button>
+                <button id="regenerateBtn" class="action-btn">🔄 Ещё раз</button>
+            </div>
+            <div id="copyNotification" class="notification hidden">Скопировано!</div>
+        </div>
+
+        <footer>
+            <p>Для GitHub Pages | Создано для Minecraft PvP игроков</p>
+            <p class="small">Энчанты и предметы приблизительные. Для точных команд используй плагины или creative.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
