@@ -126,11 +126,14 @@ function generateKit() {
 
     let actualType = kitType === "random" ? ["sword", "axe", "archer", "crystal", "nethpot"][Math.floor(Math.random() * 5)] : kitType;
 
-    const matName = getMaterialName(material);
+    // Для кристалла часто алмаз (без элитр)
+    const finalMaterial = (actualType === "crystal" && Math.random() > 0.4) ? "diamond" : 
+                          (actualType === "crystal" || randomness === "op") ? "netherite" : material;
+    const matName = getMaterialName(finalMaterial);
 
     const items = [];
 
-    // Armor
+    // Armor — всегда полный сет
     const pieces = [
         { name: "Шлем", piece: "helmet" },
         { name: "Нагрудник", piece: "chestplate" },
@@ -141,21 +144,21 @@ function generateKit() {
     pieces.forEach(p => {
         items.push({
             name: `${matName} ${p.name}`,
-            enchants: generateEnchants("armor", p.piece, randomness),
+            enchants: generateEnchants("armor", p.piece, "op"),
             count: 1,
             icon: getIcon(p.name)
         });
     });
 
     // Weapons
-    if (actualType === "sword" || actualType === "nethpot") {
+    if (actualType === "sword" || actualType === "nethpot" || actualType === "crystal") {
         items.push({
             name: `${matName} Меч`,
-            enchants: generateEnchants("sword", null, randomness),
+            enchants: generateEnchants("sword", null, "op"),
             count: 1,
             icon: getIcon("Меч")
         });
-        if (style === "modern" && Math.random() > 0.4) {
+        if (actualType !== "crystal" && style === "modern") {
             items.push({
                 name: "Щит",
                 enchants: "Unbreaking III",
@@ -166,7 +169,7 @@ function generateKit() {
     } else if (actualType === "axe") {
         items.push({
             name: `${matName} Топор`,
-            enchants: generateEnchants("axe", null, randomness),
+            enchants: generateEnchants("axe", null, "op"),
             count: 1,
             icon: getIcon("Топор")
         });
@@ -179,76 +182,89 @@ function generateKit() {
     } else if (actualType === "archer") {
         items.push({
             name: "Лук",
-            enchants: generateEnchants("bow", null, randomness),
+            enchants: generateEnchants("bow", null, "op"),
             count: 1,
             icon: getIcon("Лук")
         });
-        items.push({
-            name: `${matName} Меч`,
-            enchants: generateEnchants("sword", null, "balanced"),
-            count: 1,
-            icon: getIcon("Меч")
-        });
-        items.push({ name: "Стрелы", enchants: "", count: 64, icon: getIcon("Стрелы") });
-    } else if (actualType === "crystal") {
         items.push({
             name: `${matName} Меч`,
             enchants: generateEnchants("sword", null, "op"),
             count: 1,
             icon: getIcon("Меч")
         });
-        // Основные кристальные предметы добавляются ниже в большем количестве
+        items.push({ name: "Стрелы", enchants: "", count: 64, icon: getIcon("Стрелы") });
     }
 
-    // Common consumables — больше для выживаемости (особенно кристалл)
-    const consumables = [
-        { name: "Золотое яблоко", count: actualType === "crystal" ? 16 : (randomness === "op" ? 8 : 6) },
-        { name: "Эндер-жемчуг", count: 16 },
-        { name: "Зелье лечения II (взрывное)", count: actualType === "crystal" ? 6 : 4 },
-        { name: "Зелье силы II", count: 3 },
-        { name: "Зелье скорости II", count: 3 },
-        { name: "Стейк", count: 16 }
-    ];
-
-    if (actualType === "nethpot" || actualType === "crystal") {
-        consumables.push({ name: "Зелье регенерации II", count: 3 });
-        consumables.push({ name: "Зелье огненной стойкости", count: 2 });
-    }
-
-    // Для кристалла — больше тотемов и кристаллов
+    // Кристальный кит (по советам)
     if (actualType === "crystal") {
-        items.push({ name: "Тотем бессмертия", enchants: "", count: 4, icon: getIcon("Тотем бессмертия") });
-        items.push({ name: "Эндер-кристалл", enchants: "", count: 32, icon: getIcon("Эндер-кристалл") });
-        items.push({ name: "Обсидиан", enchants: "", count: 48, icon: getIcon("Обсидиан") });
+        // Тотемы 4–8 штук
+        const totemCount = 4 + Math.floor(Math.random() * 5);
+        for (let i = 0; i < totemCount; i++) {
+            items.push({ name: "Тотем бессмертия", enchants: "", count: 1, icon: getIcon("Тотем бессмертия") });
+        }
+
+        items.push({ name: "Эндер-кристалл", enchants: "", count: 64, icon: getIcon("Эндер-кристалл") });
+        // Обсидиан по 64
+        items.push({ name: "Обсидиан", enchants: "", count: 64, icon: getIcon("Обсидиан") });
+        items.push({ name: "Обсидиан", enchants: "", count: 64, icon: getIcon("Обсидиан") });
         items.push({ name: "Якорь возрождения", enchants: "", count: 6, icon: getIcon("Якорь возрождения") });
-        items.push({ name: "Золотое яблоко", enchants: "", count: 16, icon: getIcon("Золотое яблоко") });
-    }
 
-    consumables.forEach(c => {
-        if (Math.random() > 0.15 || randomness === "op" || actualType === "crystal") {
-            // Не дублируем если уже добавили для кристалла
-            if (actualType === "crystal" && (c.name.includes("Золотое") || c.name.includes("Тотем"))) return;
-            items.push({
-                name: c.name,
-                enchants: "",
-                count: c.count,
-                icon: getIcon(c.name)
-            });
+        // Кирочка
+        items.push({ name: `${matName} Кирка`, enchants: "Efficiency 5, Unbreaking 3, Mending", count: 1, icon: "⛏️" });
+
+        // Пёрлы и хорусы
+        items.push({ name: "Эндер-жемчуг", enchants: "", count: 16, icon: getIcon("Эндер-жемчуг") });
+        items.push({ name: "Хорус", enchants: "", count: 16, icon: "🌸" });
+
+        // Лук без бесконечности + стак стрел
+        items.push({ name: "Лук", enchants: "Power 5, Punch 2, Flame", count: 1, icon: getIcon("Лук") });
+        items.push({ name: "Стрелы", enchants: "", count: 64, icon: getIcon("Стрелы") });
+
+        // Зелье моментального урона 2
+        for (let i = 0; i < 4; i++) {
+            items.push({ name: "Зелье мгновенного урона II", enchants: "", count: 1, icon: "💀" });
         }
-    });
 
-    // Extra random for randomness mode
-    if (randomness === "random") {
-        const extras = ["Кобвеб", "Водяное ведро", "Лавовое ведро", "Блоки"];
+        // Регенерация: 1-2 штуки
+        const regenCount = 1 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < regenCount; i++) {
+            items.push({ name: "Зелье регенерации II", enchants: "", count: 1, icon: getIcon("Зелье регенерации") });
+        }
+
+        // Остальные зелья
+        for (let i = 0; i < 4; i++) {
+            items.push({ name: "Зелье лечения II (взрывное)", enchants: "", count: 1, icon: getIcon("Зелье лечения") });
+        }
         for (let i = 0; i < 2; i++) {
-            const name = extras[Math.floor(Math.random() * extras.length)];
-            items.push({
-                name: name,
-                enchants: "",
-                count: Math.floor(Math.random() * 16) + 4,
-                icon: getIcon(name)
-            });
+            items.push({ name: "Зелье силы II", enchants: "", count: 1, icon: getIcon("Зелье силы") });
         }
+
+        items.push({ name: "Золотое яблоко", enchants: "", count: 32, icon: getIcon("Золотое яблоко") });
+        items.push({ name: "Зачарованное золотое яблоко", enchants: "", count: 8, icon: "✨🍎" });
+    } else if (randomness === "op") {
+        // Обычный OP
+        for (let i = 0; i < 4; i++) {
+            items.push({ name: "Тотем бессмертия", enchants: "", count: 1, icon: getIcon("Тотем бессмертия") });
+        }
+        items.push({ name: "Золотое яблоко", enchants: "", count: 16, icon: getIcon("Золотое яблоко") });
+        items.push({ name: "Эндер-жемчуг", enchants: "", count: 16, icon: getIcon("Эндер-жемчуг") });
+        for (let i = 0; i < 4; i++) {
+            items.push({ name: "Зелье лечения II (взрывное)", enchants: "", count: 1, icon: getIcon("Зелье лечения") });
+        }
+    } else {
+        // Обычные киты + фейерверки
+        items.push({ name: "Золотое яблоко", enchants: "", count: 8, icon: getIcon("Золотое яблоко") });
+        items.push({ name: "Эндер-жемчуг", enchants: "", count: 16, icon: getIcon("Эндер-жемчуг") });
+
+        for (let i = 0; i < 3; i++) {
+            items.push({ name: "Зелье лечения II (взрывное)", enchants: "", count: 1, icon: getIcon("Зелье лечения") });
+        }
+        items.push({ name: "Зелье силы II", enchants: "", count: 1, icon: getIcon("Зелье силы") });
+        items.push({ name: "Зелье скорости II", enchants: "", count: 1, icon: getIcon("Зелье скорости") });
+        items.push({ name: "Стейк", enchants: "", count: 16, icon: getIcon("Стейк") });
+
+        // Фейерверки с длительностью полёта 3
+        items.push({ name: "Фейерверк (полёт 3)", enchants: "", count: 64, icon: "🎆" });
     }
 
     const typeNames = {
